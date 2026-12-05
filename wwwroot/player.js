@@ -308,14 +308,24 @@
         audio.addEventListener('canplay', function () { if (vm.status === 'loading') setStatus('ok'); });
         audio.addEventListener('progress', function () { armStall(); });   // bytes arriving — reset the watchdog
         audio.addEventListener('waiting', function () { setStatus('loading'); armStall(); });   // buffering
-        audio.addEventListener('stalled', function () { if (!audio.paused) { setStatus('loading'); armStall(); } });
+        // NOT 'stalled'. That event is about the NETWORK ("no bytes for ~3s"), not about
+        // playback: it fires constantly with the screen off, when the phone dozes its radio
+        // while the track plays on from what is already buffered. Treating it as "loading"
+        // left the status stuck there (only 'playing' after a real 'waiting' clears it), so
+        // the watchdog fired 12s after the last byte arrived and paused a track that was
+        // playing fine — music stopping a few minutes after the display went off.
+        // 'waiting' is the event that means playback has actually halted.
         audio.addEventListener('pause', function () { clearStall(); emit(false); });
         audio.addEventListener('error', function () {
             if (audio.error && audio.error.code === 1) return;   // MEDIA_ERR_ABORTED — a new load replaced it
             fail();
         });
         audio.addEventListener('loadedmetadata', function () { restorePos(); paintTime(); });
-        audio.addEventListener('timeupdate', function () { savePos(); paintTime(); });
+        audio.addEventListener('timeupdate', function () {
+            // The clock moving IS audio playing — whatever the network events last said.
+            if (vm.status === 'loading' && !audio.paused && audio.readyState >= 3 && audio.currentTime > stallAt + 0.5) setStatus('ok');
+            savePos(); paintTime();
+        });
         audio.addEventListener('durationchange', paintTime);
 
         // In the error state the play buttons become a retry; otherwise play/pause.
@@ -654,13 +664,21 @@
     // Watchdog: a track that has started loading but produced no playable audio within
     // STALL_MS is treated as failed. Without this a request the network never answers
     // leaves the spinner up indefinitely — the "app hangs" symptom.
+    //
+    // Fails only on audio that has genuinely not moved. Background timers are throttled
+    // and network events are unreliable with the screen off, so before declaring a
+    // track dead we check the one thing that matters: is its position advancing?
+    var stallAt = 0;   // currentTime when the watchdog was armed
     function clearStall() { if (stallTimer) { clearTimeout(stallTimer); stallTimer = null; } }
     function armStall() {
         clearStall();
         if (vm.status !== 'loading') return;
         var myGen = gen;
+        stallAt = audio ? audio.currentTime || 0 : 0;
         stallTimer = setTimeout(function () {
-            if (myGen === gen && vm.status === 'loading') fail();
+            if (myGen !== gen || vm.status !== 'loading') return;
+            if (audio && !audio.paused && audio.readyState >= 3 && audio.currentTime > stallAt + 0.5) { setStatus('ok'); return; }
+            fail();
         }, STALL_MS);
     }
 
