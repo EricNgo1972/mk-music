@@ -16,7 +16,7 @@ permissions:
   packages: write        # push to GitHub Container Registry
 
 env:
-  IMAGE: ghcr.io/ericngo1972/youtubedownloader   # GHCR image names must be lowercase
+  IMAGE: ghcr.io/ericngo1972/mk-music   # GHCR image names must be lowercase
 
 jobs:
   release:
