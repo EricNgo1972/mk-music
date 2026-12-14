@@ -503,15 +503,12 @@ body.no-circuit .head-dot { background: var(--muted); animation: none; }
 /* -------------------------------------------------------------- sheet -- */
 
 .sheet-scrim { position: absolute; inset: 0; z-index: 50; display: none; align-items: flex-end; background: rgba(4, 5, 7, .7); }
-.sheet-scrim.show { display: flex; animation: mmFade .18s ease-out; }
-.sheet-scrim.closing { animation: mmFadeOut .16s ease-in forwards; pointer-events: none; }
-.sheet-scrim.closing .sheet { animation: mmSheetOut .16s cubic-bezier(.4, 0, 1, 1) forwards; }
+.sheet-scrim.show { display: flex; }
 .sheet {
     width: 100%; max-height: 78%; overflow-y: auto;
     background: var(--card-2); border-top: 1px solid var(--line-2);
     border-top-left-radius: 20px; border-top-right-radius: 20px;
     padding: 14px max(12px, var(--safe-r)) calc(18px + var(--safe-b)) max(12px, var(--safe-l));
-    animation: mmSheet .22s cubic-bezier(.2, .8, .2, 1);
 }
 .sheet-grip { width: 38px; height: 4px; border-radius: 999px; background: var(--line-3); margin: 0 auto 12px; }
 .sheet-head { padding: 0 6px 12px; }
@@ -564,7 +561,7 @@ body.no-circuit .head-dot { background: var(--muted); animation: none; }
 
 /* ------------------------------------------------------------- modals -- */
 
-.modal-scrim { position: absolute; inset: 0; z-index: 70; background: rgba(4, 5, 7, .7); animation: mmFade .18s ease-out; }
+.modal-scrim { position: absolute; inset: 0; z-index: 70; background: rgba(4, 5, 7, .7); }
 .modal {
     position: absolute; z-index: 71; max-height: 82%;
     left: max(12px, var(--safe-l)); right: max(12px, var(--safe-r));
@@ -572,7 +569,6 @@ body.no-circuit .head-dot { background: var(--muted); animation: none; }
     display: flex; flex-direction: column;
     background: var(--card-2); border: 1px solid var(--line-2); border-radius: 18px;
     padding: 16px 14px 16px;
-    animation: mmUp .22s cubic-bezier(.2, .8, .2, 1);
 }
 .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-family: var(--display); font-weight: 700; font-size: 15px; margin-bottom: 12px; }
 .modal-list { flex: 1; min-height: 0; overflow-y: auto; margin: 12px -4px; }
@@ -792,6 +788,14 @@ body:not(.has-players) .pl-cast { display: none; }
     -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat;
 }
 
+/* ------------------------------------------------------ dialog motion -- */
+/* One set for the sheet (ui.js, cast.js) and the Blazor modals: slide from the bottom on a
+   phone, pop in the middle on desktop. .closing / .leaving mark the 160ms exit, timed in JS. */
+.sheet, .modal { animation: mmSheet .22s cubic-bezier(.2, .8, .2, 1); }
+.sheet-scrim.closing .sheet, .modal.leaving { animation: mmSheetOut .16s cubic-bezier(.4, 0, 1, 1) forwards; pointer-events: none; }
+.sheet-scrim.show, .modal-scrim { animation: mmFade .18s ease-out; }
+.sheet-scrim.closing, .modal-scrim.leaving { animation: mmFadeOut .16s ease-in forwards; pointer-events: none; }
+
 /* Press feedback on the main controls: a phone has no hover, so this is the only sign a tap landed. */
 .btn, .pl-round, .np-play, .npf-play, .plr-btn.plr-main { transition: transform .12s ease-out; }
 .btn:active:not(:disabled), .pl-round:active, .np-play:active, .npf-play:active, .plr-btn.plr-main:active { transform: scale(.96); }
@@ -895,14 +899,14 @@ body:not(.has-players) .pl-cast { display: none; }
 
     /* Sheets and dialogs float in the middle instead of rising from the bottom edge. */
     .sheet-scrim { align-items: center; justify-content: center; }
-    .sheet { width: min(440px, 100%); border: 1px solid var(--line-2); border-radius: 20px; padding: 16px; animation-name: mmUp; }
+    .sheet { width: min(440px, 100%); border: 1px solid var(--line-2); border-radius: 20px; padding: 16px; }
     .sheet-grip { display: none; }
-    .sheet-scrim.closing .sheet { animation-name: mmPopOut; }
     .modal {
         left: 50%; right: auto; top: 50%; bottom: auto; transform: translate(-50%, -50%);
         width: min(560px, calc(100% - 48px)); padding: 20px;
-        animation-name: mmPop;
     }
+    .sheet, .modal { animation-name: mmPop; }
+    .sheet-scrim.closing .sheet, .modal.leaving { animation-name: mmPopOut; }
     .ytdl-toast, body.has-np .ytdl-toast { bottom: 120px; }
 
     /* Wide pages: player cards in a grid, the add card across it. */
@@ -915,7 +919,7 @@ body:not(.has-players) .pl-cast { display: none; }
 /* ----------------------------------------------------- reduced motion -- */
 /* Keep the fades, drop the movement. */
 @media (prefers-reduced-motion: reduce) {
-    .modal, .sheet { animation-name: mmFade; }
-    .sheet-scrim.closing .sheet { animation-name: mmFadeOut; }
+    .sheet, .modal { animation-name: mmFade; }
+    .sheet-scrim.closing .sheet, .modal.leaving { animation-name: mmFadeOut; }
     .btn:active:not(:disabled), .pl-round:active, .np-play:active, .npf-play:active, .plr-btn.plr-main:active { transform: none; opacity: .85; }
 }
