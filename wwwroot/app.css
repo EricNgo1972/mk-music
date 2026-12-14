@@ -71,11 +71,12 @@ a:hover { color: var(--accent-hi); }
 input, button, textarea { font-family: inherit; }
 
 /* Stroke icons (inline SVG); .ico-fill for the solid transport glyphs. */
+/* Icons are Lucide (lucide.dev, ISC license, see THIRD-PARTY-NOTICES.txt), pasted inline. */
 .ico {
     width: 20px; height: 20px; flex: 0 0 auto;
     fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
-.ico-fill { fill: currentColor; stroke: none; }
+.ico-fill { fill: currentColor; }
 /* A play button carries both glyphs; player.js sets .is-playing. */
 .i-play, .i-pause { display: grid; place-items: center; }
 .i-pause, .is-playing .i-play { display: none; }
@@ -177,6 +178,7 @@ body.no-circuit .head-dot { background: var(--muted); animation: none; }
 .tab-l { font-size: 11px; font-weight: 500; letter-spacing: .01em; }
 /* Desktop sidebar only; on a phone the Add page is reached from Library. */
 .tab-add { display: none; }
+.tab-np { display: none; }   /* old cached pages still carry the removed Playing tab */
 
 /* ------------------------------------------------------------- controls -- */
 
@@ -228,7 +230,7 @@ body.no-circuit .head-dot { background: var(--muted); animation: none; }
 .pl-caret { font-size: 9px; color: var(--muted); width: 10px; flex: 0 0 auto; }
 .pl-name { display: block; min-width: 0; font-family: var(--display); font-size: 17px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pl-meta { display: block; margin-top: 4px; padding-left: 18px; font-size: 12px; color: var(--muted); }
-.pl-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.pl-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex: 1 0 100%; }
 
 .pl-round {
     width: 48px; height: 48px; flex: 0 0 auto; border-radius: 999px; cursor: pointer;
@@ -409,8 +411,7 @@ body.no-circuit .head-dot { background: var(--muted); animation: none; }
     font-size: 13px; font-weight: 500;
     background: transparent; color: var(--text-2);
 }
-.npf-tab.on { border-color: var(--accent-45); }
-.npf-tab.on { background: var(--accent-10); color: var(--accent); }
+.npf-tab.on { border-color: var(--accent-45); background: var(--accent-10); color: var(--accent); }
 .npf-lyrics { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 2px; scrollbar-width: none; }
 .npf-lyrics::-webkit-scrollbar { display: none; }
 .npf-lyr {
@@ -426,7 +427,7 @@ body.no-circuit .head-dot { background: var(--muted); animation: none; }
     -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 /* [hidden] must beat the display rules these elements carry. */
-.npf-art[hidden], .npf-lyrics[hidden], .trk[hidden] { display: none; }
+.npf-art[hidden], .npf-lyrics[hidden], .trk[hidden], .sync-msg[hidden] { display: none; }
 /* Language chooser — only rendered when a track ships more than one subtitle file.
    Sticky so it stays reachable while the words scroll under it. */
 .npf-lyr-langs {
@@ -647,6 +648,7 @@ body.no-circuit .needs-circuit { opacity: .32; pointer-events: none; }
     opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none;
 }
 .ytdl-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+body.has-np .ytdl-toast { bottom: calc(160px + var(--safe-b)); }
 
 .pwa-card { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 13px; padding: 12px 14px; margin-bottom: 12px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
 .pwa-card b { color: var(--text); font-weight: 600; }
@@ -740,6 +742,38 @@ body:not(.has-players) .pl-cast { display: none; }
 
 .np-ctl { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
 
+/* playlist-offline.js writes text glyphs into these; draw the Lucide icon over them instead.
+   The download toggle keeps its text while it shows progress (busy %, partial n/m). */
+.dl-toggle { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E %3Cpath d='M12 15V3' /%3E %3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4' /%3E %3Cpath d='m7 10 5 5 5-5' /%3E %3C/svg%3E"); }
+.dl-toggle.saved { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E %3Cpath d='M20 6 9 17l-5-5' /%3E %3C/svg%3E"); }
+.dl-toggle.stale { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E %3Cpath d='M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8' /%3E %3Cpath d='M21 3v5h-5' /%3E %3Cpath d='M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16' /%3E %3Cpath d='M8 16H3v5' /%3E %3C/svg%3E"); }
+.pl-caret { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E %3Cpath d='m9 18 6-6-6-6' /%3E %3C/svg%3E"); display: grid; place-items: center; width: 14px; }
+.dl-toggle:not(.busy):not(.partial), .pl-caret { font-size: 0; }
+.dl-toggle:not(.busy):not(.partial)::before, .pl-caret::before {
+    content: ""; width: 18px; height: 18px; background: currentColor;
+    -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat;
+}
+.pl-caret::before { width: 14px; height: 14px; transition: transform .15s; }
+.pl-card:has(.pl-body:not([hidden])) .pl-caret::before { transform: rotate(90deg); }
+
+/* ui.js names each sheet item by its old text glyph (data-g); draw the Lucide icon for it. */
+.sheet-glyph[data-g="▶"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E %3Cpath d='M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z' /%3E %3C/svg%3E"); }
+.sheet-glyph[data-g="✓"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E %3Cpath d='M20 6 9 17l-5-5' /%3E %3C/svg%3E"); }
+.sheet-glyph[data-g="⤓"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E %3Cpath d='M12 15V3' /%3E %3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4' /%3E %3Cpath d='m7 10 5 5 5-5' /%3E %3C/svg%3E"); }
+.sheet-glyph[data-g="✕"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E %3Cpath d='M18 6 6 18' /%3E %3Cpath d='m6 6 12 12' /%3E %3C/svg%3E"); }
+.sheet-glyph[data-g="⇗"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E %3Ccircle cx='18' cy='5' r='3' /%3E %3Ccircle cx='6' cy='12' r='3' /%3E %3Ccircle cx='18' cy='19' r='3' /%3E %3Cline x1='8.59' x2='15.42' y1='13.51' y2='17.49' /%3E %3Cline x1='15.41' x2='8.59' y1='6.51' y2='10.49' /%3E %3C/svg%3E"); }
+.sheet-glyph[data-g="♪"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E %3Cpath d='M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19' /%3E %3Ccircle cx='18' cy='16' r='3' /%3E %3Ccircle cx='6' cy='19' r='3' /%3E %3C/svg%3E"); }
+.sheet-glyph[data-g="🎙"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E %3Cpath d='M12 19v3' /%3E %3Cpath d='M19 10v2a7 7 0 0 1-14 0v-2' /%3E %3Crect x='9' y='2' width='6' height='13' rx='3' /%3E %3C/svg%3E"); }
+.sheet-glyph[data-g="▲"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E %3Cpath d='m5 12 7-7 7 7' /%3E %3Cpath d='M12 19V5' /%3E %3C/svg%3E"); }
+.sheet-glyph[data-g="▼"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E %3Cpath d='M12 5v14' /%3E %3Cpath d='m19 12-7 7-7-7' /%3E %3C/svg%3E"); }
+.sheet-glyph[data-g="⌫"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E %3Crect width='20' height='5' x='2' y='3' rx='1' /%3E %3Cpath d='M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8' /%3E %3Cpath d='M10 12h4' /%3E %3C/svg%3E"); }
+.sheet-glyph[data-g="↺"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E %3Cpath d='M12 13v8' /%3E %3Cpath d='M20 8v11a2 2 0 0 1-2 2h-2' /%3E %3Cpath d='M4 8v11a2 2 0 0 0 2 2h2' /%3E %3Cpath d='m9 16 3-3 3 3' /%3E %3Crect x='2' y='3' width='20' height='5' rx='1' /%3E %3C/svg%3E"); }
+.sheet-glyph[data-g] { display: grid; place-items: center; font-size: 0; }
+.sheet-glyph[data-g]::before {
+    content: ""; width: 18px; height: 18px; background: currentColor;
+    -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat;
+}
+
 /* ------------------------------------------------------------ desktop -- */
 /* Sidebar (header + search + nav as one column) / view / now-playing panel, with the
    player bar across the bottom. The full player becomes the panel: same element, same
@@ -767,9 +801,8 @@ body:not(.has-players) .pl-cast { display: none; }
     .app-head {
         grid-area: head; flex-wrap: wrap; row-gap: 14px;
         padding: 18px 12px 12px 20px;
-        border-top: 1px solid var(--line); border-radius: 16px 16px 0 0;
+        gap: 6px; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0;
     }
-    .app-head { gap: 6px; }
     .app-head .icon-btn { width: 40px; height: 40px; }
     .brand { display: block; flex: 1; min-width: 0; margin-left: 4px; white-space: nowrap; }
     .head-main { order: 1; flex: 1 1 100%; }
@@ -835,18 +868,18 @@ body:not(.has-players) .pl-cast { display: none; }
 
     /* Sheets and dialogs float in the middle instead of rising from the bottom edge. */
     .sheet-scrim { align-items: center; justify-content: center; }
-    .sheet { width: min(440px, 100%); border: 1px solid var(--line-2); border-radius: 20px; padding: 16px; }
+    .sheet { width: min(440px, 100%); border: 1px solid var(--line-2); border-radius: 20px; padding: 16px; animation-name: mmUp; }
     .sheet-grip { display: none; }
-    .sheet { animation-name: mmUp; }
     .modal {
         left: 50%; right: auto; top: 50%; bottom: auto; transform: translate(-50%, -50%);
         width: min(560px, calc(100% - 48px)); padding: 20px;
     }
-    .ytdl-toast { bottom: 120px; }
+    .ytdl-toast, body.has-np .ytdl-toast { bottom: 120px; }
 
     /* Wide pages: player cards in a grid, the add card across it. */
-    .plr-page { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; align-items: start; }
+    .plr-page { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 16px; align-items: start; }
     .plr-page > .plr-add, .plr-page > .btn-dashed { grid-column: 1 / -1; }
     .pl-art { width: 64px; height: 64px; font-size: 20px; }
     .pl-head { padding: 16px; gap: 10px; }
+    .pl-actions { flex: 0 0 auto; margin-left: auto; }
 }

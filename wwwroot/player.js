@@ -128,8 +128,8 @@
                 var mine = !card || (vm.ctx && card.getAttribute('data-pl-card') === vm.ctxId);
                 b.classList.toggle('on', vm.shuffle && !!mine);
             });
-            // The "Playing" tab is a function of whether a track is selected — never a
-            // flag someone has to remember to clear.
+            // The mini bar shows whenever a track is selected — never a flag someone has to
+            // remember to clear.
             document.body.classList.toggle('has-np', !!vm.url);
             paintedUrl = vm.url; paintedCtx = vm.ctxId; paintedNone = false;
         }
@@ -183,29 +183,29 @@
 
     // --- the mini bar + full-screen now playing (created once, re-attached as needed) ---
     // The mini bar mounts into #np-slot so it sits between the scrolling view and the tab
-    // bar; the full player is absolutely positioned over the whole app column.
+    // bar; the full player covers the app column on a phone and docks as a panel on desktop.
     //
     // NEITHER is part of the server's markup, so a Blazor re-render or an enhanced
     // navigation sweeps them out of the document. We therefore keep our own references
     // and put the SAME nodes back rather than rebuilding: the <audio> inside the bar is
     // what is actually playing, and a fresh one would leave the old, detached element
     // playing on forever with no way to reach it. That detached state is also invisible
-    // from the outside — document.body still takes the .has-np class, so the "Playing"
-    // tab appears while the bar it refers to is no longer on the page.
+    // from the outside — document.body still takes the .has-np class while the bar it
+    // refers to is no longer on the page.
     var barEl = null, fullEl = null;
 
-    // Stroke icons, sized and coloured by app.css (.ico). The play button carries both
+    // Lucide icons (lucide.dev, ISC), sized and coloured by app.css (.ico). The play button carries both
     // glyphs; .is-playing picks one.
     function ico(d, fill) {
         return '<svg class="ico' + (fill ? ' ico-fill' : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
     }
-    var I_PLAY = ico('<path d="M8 5l11 7-11 7z"/>', true);
-    var I_PAUSE = ico('<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>', true);
-    var I_PREV = ico('<path d="M19 5L9 12l10 7z"/><rect x="5" y="5" width="2.5" height="14" rx="1"/>', true);
-    var I_NEXT = ico('<path d="M5 5l10 7-10 7z"/><rect x="16.5" y="5" width="2.5" height="14" rx="1"/>', true);
-    var I_SHUFFLE = ico('<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>');
-    var I_REPEAT = ico('<path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/>');
-    var I_DOWN = ico('<path d="M6 9l6 6 6-6"/>');
+    var I_PLAY = ico('<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />', true);
+    var I_PAUSE = ico('<rect x="14" y="3" width="5" height="18" rx="1" /> <rect x="5" y="3" width="5" height="18" rx="1" />', true);
+    var I_PREV = ico('<path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z" /> <path d="M3 20V4" />', true);
+    var I_NEXT = ico('<path d="M21 4v16" /> <path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" />', true);
+    var I_SHUFFLE = ico('<path d="m18 14 4 4-4 4" /> <path d="m18 2 4 4-4 4" /> <path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" /> <path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" /> <path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" />');
+    var I_REPEAT = ico('<path d="m17 2 4 4-4 4" /> <path d="M3 11v-1a4 4 0 0 1 4-4h14" /> <path d="m7 22-4-4 4-4" /> <path d="M21 13v1a4 4 0 0 1-4 4H3" />');
+    var I_DOWN = ico('<path d="m6 9 6 6 6-6" />');
     var PLAY_PAUSE = '<span class="i-play">' + I_PLAY + '</span><span class="i-pause">' + I_PAUSE + '</span>';
 
     function injectBar() {
@@ -544,8 +544,6 @@
         set({ fullOpen: true });
         if (vm.tab === 'lyrics' && lyrUrl !== vm.url) loadLyrics(cur());
     }
-    // Coming out of the full player, the bar reappears for its 10 seconds — a reminder
-    // of what is still playing, then gone again.
     function closeFull() { set({ fullOpen: false }); showBar(); }
 
     function fmt(s) {
@@ -645,8 +643,8 @@
         set({ url: t.url, title: t.title || '', author: t.author || '',
               note: '', badge: '', onDevice: false, pos: 0, dur: NaN });
         setStatus('loading');
-        // Project the new selection NOW — marked row, bar contents, and the "Playing"
-        // tab — rather than waiting for the audio to fire 'play'. A track that is slow to
+        // Project the new selection NOW — marked row, bar contents, and the mini bar
+        // itself — rather than waiting for the audio to fire 'play'. A track that is slow to
         // start, or never starts at all, is still the one the user picked; leaving the UI
         // on the previous track until playback happens to begin is how the two drift.
         markSource(t, gen);

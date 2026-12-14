@@ -38,16 +38,16 @@
         <div class="add-track-sources">
             <label class="add-source">
                 <span class="add-source-title">
-                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M5 3h14" /></svg>
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg>
                     Upload audio
                 </span>
                 <span class="hint">@UploadService.AllowedExtsLabel — from this device</span>
                 <InputFile OnChange="OnUpload" multiple accept="audio/*" class="file-input" />
             </label>
-            @* The only way in to the Add page now that it no longer has a tab of its own. *@
+            @* On a phone this is the only way in to the Add page; desktop also has it in the sidebar. *@
             <a class="add-source" href="download">
                 <span class="add-source-title">
-                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" /></svg>
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /> <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /> <path d="m9 15 6-6" /></svg>
                     From YouTube
                 </span>
                 <span class="hint">paste a link — download it whenever you want</span>
@@ -168,9 +168,8 @@ else
                     </button>
                 }
                 <button class="trk-more" aria-label="More" onclick="ytdlUI.sheet(this)">
-                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:3"><path d="M5 12h.01M12 12h.01M19 12h.01" /></svg>
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" /></svg>
                 </button>
-
 
                 @* Driven by the sheet — see the note in Playlists.razor. *@
                 <span class="row-ops">

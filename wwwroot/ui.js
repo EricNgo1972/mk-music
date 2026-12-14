@@ -139,6 +139,7 @@ window.ytdlUI = (function () {
         b.className = 'sheet-btn' + (danger ? ' danger' : '');
         b.innerHTML = '<span class="sheet-glyph"></span><span class="sheet-label"></span><span class="sheet-meta"></span>';
         b.children[0].textContent = glyph;
+        b.children[0].setAttribute('data-g', glyph);
         b.children[1].textContent = label;
         b.children[2].textContent = meta || '';
         b.addEventListener('click', onClick);
