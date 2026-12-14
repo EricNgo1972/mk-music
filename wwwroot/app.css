@@ -846,6 +846,7 @@ body:not(.has-players) .pl-cast { display: none; }
     body.has-np #np-slot { margin-top: 8px; }
     .np-bar { margin: 0; border-radius: 16px; background: var(--surface); }
     .np-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 24px; padding: 12px 20px 14px; }
+    .np-open { justify-self: start; max-width: 100%; }
     .np-art { width: 56px; height: 56px; border-radius: 10px; font-size: 16px; }
     .np-ctl { gap: 8px; }
     .np-play { width: 48px; height: 48px; background: var(--accent); color: var(--on-accent); }
