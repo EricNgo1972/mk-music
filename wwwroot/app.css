@@ -753,7 +753,10 @@ body:not(.has-players) .pl-cast { display: none; }
     content: ""; width: 18px; height: 18px; background: currentColor;
     -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat;
 }
-.pl-caret::before { width: 14px; height: 14px; transition: transform .15s; }
+.pl-caret { position: relative; height: 14px; }
+.pl-caret::before { position: absolute; inset: 0; margin: auto; width: 14px; height: 14px; transition: transform .15s; }
+.dl-toggle { position: relative; }
+.dl-toggle:not(.busy):not(.partial)::before { position: absolute; inset: 0; margin: auto; width: 20px; height: 20px; }
 .pl-card:has(.pl-body:not([hidden])) .pl-caret::before { transform: rotate(90deg); }
 
 /* ui.js names each sheet item by its old text glyph (data-g); draw the Lucide icon for it. */
@@ -768,9 +771,9 @@ body:not(.has-players) .pl-cast { display: none; }
 .sheet-glyph[data-g="▼"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E %3Cpath d='M12 5v14' /%3E %3Cpath d='m19 12-7 7-7-7' /%3E %3C/svg%3E"); }
 .sheet-glyph[data-g="⌫"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E %3Crect width='20' height='5' x='2' y='3' rx='1' /%3E %3Cpath d='M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8' /%3E %3Cpath d='M10 12h4' /%3E %3C/svg%3E"); }
 .sheet-glyph[data-g="↺"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E %3Cpath d='M12 13v8' /%3E %3Cpath d='M20 8v11a2 2 0 0 1-2 2h-2' /%3E %3Cpath d='M4 8v11a2 2 0 0 0 2 2h2' /%3E %3Cpath d='m9 16 3-3 3 3' /%3E %3Crect x='2' y='3' width='20' height='5' rx='1' /%3E %3C/svg%3E"); }
-.sheet-glyph[data-g] { display: grid; place-items: center; font-size: 0; }
+.sheet-glyph[data-g] { position: relative; height: 20px; font-size: 0; }
 .sheet-glyph[data-g]::before {
-    content: ""; width: 18px; height: 18px; background: currentColor;
+    content: ""; position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; background: currentColor;
     -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat;
 }
 
