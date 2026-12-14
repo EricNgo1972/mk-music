@@ -7,6 +7,8 @@
 
 <PageTitle>Playlists</PageTitle>
 
+<h1 class="page-h1">Playlists</h1>
+
 <div class="pl-list">
     <button class="btn-dashed needs-circuit" @onclick="OpenCreateDialog">+ New playlist</button>
 
@@ -23,25 +25,36 @@
                    SignalR circuit the Blazor handler never fires, which would leave the
                    ▶ controls unreachable even for playlists saved on the device. *@
                 <button class="pl-id" onclick="ytdlPl.toggle('@pl.Id')">
-                    <span class="pl-name-row">
-                        <span class="pl-caret" data-pl-caret="@pl.Id">▶</span>
-                        <span class="pl-name">@pl.Name</span>
+                    <span class="pl-art" style="background:@TrackVisuals.Tint(pl.Id)">@TrackVisuals.Mono(pl.Name)</span>
+                    <span class="pl-text">
+                        <span class="pl-name-row">
+                            <span class="pl-caret" data-pl-caret="@pl.Id">▶</span>
+                            <span class="pl-name">@pl.Name</span>
+                        </span>
+                        <span class="pl-meta">@Meta(items)</span>
                     </span>
-                    <span class="pl-meta">@Meta(items)</span>
                 </button>
 
-                @* The download toggle keeps its own state machine (⬇ / % / ✓ / ↻); it is
-                   painted from the Cache API by playlist-offline.js. *@
-                <button class="pl-ghost dl-toggle" data-download-id="@pl.Id"
-                        onclick="ytdlDownloadToggle('@pl.Id')" title="Download for offline">⬇</button>
-                @* Send this playlist to a TV / kiosk / spare phone. Only shown once a
-                   player is paired (cast.js sets body.has-players). *@
-                <button class="pl-ghost pl-cast" title="Play on a player"
-                        onclick="ytdlCast.pick('@pl.Id')">⇱</button>
-                <button class="pl-ghost" data-shuffle title="Shuffle"
-                        onclick="ytdlPlayer.shufflePlaylist('@pl.Id')">⤮</button>
-                <button class="pl-round" title="Play all"
-                        onclick="ytdlPlayer.playFromApi('@pl.Id')">▶</button>
+                <span class="pl-actions">
+                    @* The download toggle keeps its own state machine (⬇ / % / ✓ / ↻); it is
+                       painted from the Cache API by playlist-offline.js. *@
+                    <button class="pl-ghost dl-toggle" data-download-id="@pl.Id"
+                            onclick="ytdlDownloadToggle('@pl.Id')" title="Download for offline">⬇</button>
+                    @* Send this playlist to a TV / kiosk / spare phone. Only shown once a
+                       player is paired (cast.js sets body.has-players). *@
+                    <button class="pl-ghost pl-cast" title="Play on a player" aria-label="Play on a player"
+                            onclick="ytdlCast.pick('@pl.Id')">
+                        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2" /><path d="M8 21h8M12 17v4" /></svg>
+                    </button>
+                    <button class="pl-ghost" data-shuffle title="Shuffle" aria-label="Shuffle"
+                            onclick="ytdlPlayer.shufflePlaylist('@pl.Id')">
+                        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" /></svg>
+                    </button>
+                    <button class="pl-round" title="Play all" aria-label="Play all"
+                            onclick="ytdlPlayer.playFromApi('@pl.Id')">
+                        <svg class="ico ico-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg>
+                    </button>
+                </span>
             </div>
 
             @* Always rendered (hidden by JS until expanded) so the play controls exist in
@@ -103,7 +116,10 @@
                             </span>
                             <span class="trk-dur">@it.Duration</span>
                         </button>
-                        <button class="trk-more" aria-label="More" onclick="ytdlUI.sheet(this)">⋯</button>
+                        <button class="trk-more" aria-label="More" onclick="ytdlUI.sheet(this)">
+                            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:3"><path d="M5 12h.01M12 12h.01M19 12h.01" /></svg>
+                        </button>
+
 
                         @* Server-side operations. Hidden, and driven by the sheet clicking
                            them: that keeps every edit a real Blazor @@onclick while the UI

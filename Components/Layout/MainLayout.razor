@@ -1,12 +1,15 @@
 @inherits LayoutComponentBase
 @using Microsoft.AspNetCore.Components.Routing
 
-@* Phone-shaped shell: header / scrolling view / mini player / tab bar. Everything
-   outside @Body renders statically (no render mode reaches the layout), so it is all
-   plain JS — which is also what keeps it alive with no SignalR circuit. *@
+@* One shell, two shapes. Phone: header / scrolling view / mini player / tab bar. Desktop
+   (app.css, ≥ 1024px): sidebar (header + search + nav) / view / now-playing panel, with
+   the player bar along the bottom. Everything outside @Body renders statically (no render
+   mode reaches the layout), so it is all plain JS — which is also what keeps it alive with
+   no SignalR circuit. *@
 <div class="app">
     <header class="app-head">
         <div class="logo">MM</div>
+        <div class="brand">My Music</div>
         <div class="head-main">
             @* Set by ui.js from the path: derived client-side so it's correct even when
                the page came from the service worker cache with no circuit. *@
@@ -19,8 +22,12 @@
         @* Plain JS, like everything else in this shell: syncing is exactly what you reach
            for when the circuit is unhealthy, so it must not depend on one. *@
         <button class="icon-btn" id="btn-sync" aria-label="Sync with server" title="Sync with server"
-                onclick="ytdlSync()">⟳</button>
-        <button class="icon-btn" id="btn-search" aria-label="Search" onclick="ytdlUI.toggleSearch()">⌕</button>
+                onclick="ytdlSync()">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5" /></svg>
+        </button>
+        <button class="icon-btn" id="btn-search" aria-label="Search" onclick="ytdlUI.toggleSearch()">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
+        </button>
     </header>
 
     <div class="search-wrap" id="search-wrap" hidden>
@@ -37,28 +44,29 @@
         @Body
     </main>
 
-    @* player.js mounts the mini player here so it sits above the tab bar rather than
-       floating over the content. *@
+    @* player.js mounts the mini player here: above the tab bar on a phone, the player bar
+       on desktop. It stays up for as long as a track is loaded, so it is the way back to
+       what is playing. *@
     <div id="np-slot"></div>
 
-    @* Three places to be, and one to return to. Adding a link is a thing you do occasionally
-       and from the Library ("From YouTube"), so it no longer earns a permanent tab; what
-       you almost always want back is whatever is playing. That middle button appears only
-       when there IS something playing — body.has-np is set by player.js — so it is never
-       a dead control. Plain JS, like every other control on the path to playback.
-       Players is the other screens this app plays on: TVs, kiosks, spare phones. *@
+    @* Playlists, Library, Players: the three places to be. Adding a link is occasional, so
+       on a phone it lives in Library ("From YouTube"); the desktop sidebar has room for it. *@
     <nav class="tabbar">
         <NavLink class="tab" href="" Match="NavLinkMatch.All">
-            <span class="tab-i">≡</span><span class="tab-l">Playlists</span>
+            <svg class="ico tab-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>
+            <span class="tab-l">Playlists</span>
         </NavLink>
-        <button type="button" class="tab tab-np" onclick="ytdlPlayer.openFull()">
-            <span class="tab-i">♫</span><span class="tab-l">Playing</span>
-        </button>
         <NavLink class="tab" href="library">
-            <span class="tab-i">♪</span><span class="tab-l">Library</span>
+            <svg class="ico tab-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M9 4v16M14 4l5 16" /></svg>
+            <span class="tab-l">Library</span>
         </NavLink>
         <NavLink class="tab" href="players">
-            <span class="tab-i">◫</span><span class="tab-l">Players</span>
+            <svg class="ico tab-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2" /><path d="M8 21h8M12 17v4" /></svg>
+            <span class="tab-l">Players</span>
+        </NavLink>
+        <NavLink class="tab-add" href="download">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            Add from YouTube
         </NavLink>
     </nav>
 </div>

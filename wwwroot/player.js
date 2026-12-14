@@ -143,11 +143,10 @@
         txt(elStatus, vm.note);
         if (elStatus) elStatus.classList.toggle('show', !!vm.note);
 
-        var glyph = vm.playing ? '❙❙' : '▶';
         var loading = vm.status === 'loading';
         [elPlay, $('npf-play')].forEach(function (b) {
             if (!b) return;
-            txt(b, glyph);
+            b.classList.toggle('is-playing', vm.playing);
             b.classList.toggle('loading', loading);
         });
 
@@ -195,6 +194,20 @@
     // tab appears while the bar it refers to is no longer on the page.
     var barEl = null, fullEl = null;
 
+    // Stroke icons, sized and coloured by app.css (.ico). The play button carries both
+    // glyphs; .is-playing picks one.
+    function ico(d, fill) {
+        return '<svg class="ico' + (fill ? ' ico-fill' : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
+    }
+    var I_PLAY = ico('<path d="M8 5l11 7-11 7z"/>', true);
+    var I_PAUSE = ico('<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>', true);
+    var I_PREV = ico('<path d="M19 5L9 12l10 7z"/><rect x="5" y="5" width="2.5" height="14" rx="1"/>', true);
+    var I_NEXT = ico('<path d="M5 5l10 7-10 7z"/><rect x="16.5" y="5" width="2.5" height="14" rx="1"/>', true);
+    var I_SHUFFLE = ico('<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>');
+    var I_REPEAT = ico('<path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/>');
+    var I_DOWN = ico('<path d="M6 9l6 6 6-6"/>');
+    var PLAY_PAUSE = '<span class="i-play">' + I_PLAY + '</span><span class="i-pause">' + I_PAUSE + '</span>';
+
     function injectBar() {
         if (!barEl) {
             var el = document.createElement('div');
@@ -208,8 +221,11 @@
                     '<span class="np-meta"><span class="np-title" id="np-title">—</span>' +
                     '<span class="np-sub" id="np-sub"></span></span>' +
                   '</button>' +
-                  '<button class="np-play" id="np-play" aria-label="Play/Pause">▶</button>' +
-                  '<button class="np-skip" id="np-next" aria-label="Next">▶▶</button>' +
+                  '<span class="np-ctl">' +
+                    '<button class="np-skip" id="np-prev" aria-label="Previous">' + I_PREV + '</button>' +
+                    '<button class="np-play" id="np-play" aria-label="Play/Pause">' + PLAY_PAUSE + '</button>' +
+                    '<button class="np-skip" id="np-next" aria-label="Next">' + I_NEXT + '</button>' +
+                  '</span>' +
                 '</div>' +
                 '<div class="np-status" id="np-status"></div>' +
                 '<audio id="np-audio" preload="none"></audio>';
@@ -226,7 +242,7 @@
             f.className = 'np-full';
             f.innerHTML =
                 '<div class="npf-head">' +
-                  '<button class="icon-btn" id="npf-close" aria-label="Close">▼</button>' +
+                  '<button class="icon-btn" id="npf-close" aria-label="Close">' + I_DOWN + '</button>' +
                   '<div class="npf-from" id="npf-from"></div>' +
                   '<button class="npf-tab" id="npf-lyrbtn">Lyrics</button>' +
                 '</div>' +
@@ -243,11 +259,11 @@
                     '<div class="npf-times"><div id="npf-pos">0:00</div><div id="npf-dur">0:00</div></div>' +
                   '</div>' +
                   '<div class="npf-ctl">' +
-                    '<button class="npf-side" id="npf-shuffle" aria-label="Shuffle">⤮</button>' +
-                    '<button class="npf-step" id="npf-prev" aria-label="Previous">◀◀</button>' +
-                    '<button class="npf-play" id="npf-play" aria-label="Play/Pause">▶</button>' +
-                    '<button class="npf-step" id="npf-next" aria-label="Next">▶▶</button>' +
-                    '<button class="npf-side" id="npf-repeat" aria-label="Repeat">↻</button>' +
+                    '<button class="npf-side" id="npf-shuffle" aria-label="Shuffle">' + I_SHUFFLE + '</button>' +
+                    '<button class="npf-step" id="npf-prev" aria-label="Previous">' + I_PREV + '</button>' +
+                    '<button class="npf-play" id="npf-play" aria-label="Play/Pause">' + PLAY_PAUSE + '</button>' +
+                    '<button class="npf-step" id="npf-next" aria-label="Next">' + I_NEXT + '</button>' +
+                    '<button class="npf-side" id="npf-repeat" aria-label="Repeat">' + I_REPEAT + '</button>' +
                   '</div>' +
                 '</div>';
             fullEl = f;
@@ -332,6 +348,7 @@
         function onPlayBtn() { if (vm.status === 'error') playAt(idx); else toggle(); }
         elPlay.addEventListener('click', onPlayBtn);
         $('npf-play').addEventListener('click', onPlayBtn);
+        $('np-prev').addEventListener('click', prev);
         $('np-next').addEventListener('click', next);
         $('npf-next').addEventListener('click', next);
         $('npf-prev').addEventListener('click', prev);
@@ -508,7 +525,7 @@
             var span = Math.max(0.5, (next ? next.t : (audio.duration || lyrics[i].t + 6)) - lyrics[i].t);
             var f = Math.max(0, Math.min(100, ((pos - lyrics[i].t) / span) * 100));
             lyrEls[i].style.backgroundImage =
-                'linear-gradient(90deg,var(--accent) ' + f + '%,var(--dim) ' + f + '%)';
+                'linear-gradient(90deg,var(--accent) ' + f + '%,var(--text) ' + f + '%)';
         }
     }
 
@@ -575,9 +592,8 @@
     }
 
     // Tell the current page which track is playing so it can highlight the row.
-    // The mini bar is a glance, not furniture: it appears when something changes and gets
-    // out of the way after BAR_MS. Nothing is lost by letting it go — the "Playing" tab is
-    // the permanent way back, and it stays for as long as a track is loaded.
+    // .show marks a recent change (BAR_MS); app.css keeps the bar itself up for as long as
+    // a track is loaded (body.has-np), since it is now the only way back to the player.
     var BAR_MS = 10000;
     var barTimer = null;
 

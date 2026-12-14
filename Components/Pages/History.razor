@@ -10,6 +10,8 @@
 
 <PageTitle>Library</PageTitle>
 
+<h1 class="page-h1">Library</h1>
+
 @* Two facts, both known on the server: Downloaded / Not downloaded is whether the server
    has the audio; "On player" is whether a paired player (the phone playing in the shop)
    has saved it, as that player last reported. ui.js filters rows client-side. *@
@@ -35,13 +37,19 @@
         <div class="field-label">Add a track to your library</div>
         <div class="add-track-sources">
             <label class="add-source">
-                <span class="add-source-title">⬆ Upload audio</span>
+                <span class="add-source-title">
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M5 3h14" /></svg>
+                    Upload audio
+                </span>
                 <span class="hint">@UploadService.AllowedExtsLabel — from this device</span>
                 <InputFile OnChange="OnUpload" multiple accept="audio/*" class="file-input" />
             </label>
             @* The only way in to the Add page now that it no longer has a tab of its own. *@
             <a class="add-source" href="download">
-                <span class="add-source-title">↓ From YouTube</span>
+                <span class="add-source-title">
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" /></svg>
+                    From YouTube
+                </span>
                 <span class="hint">paste a link — download it whenever you want</span>
             </a>
         </div>
@@ -159,7 +167,10 @@ else
                         @(Jobs.FetchProgress(r.Id)?.Error is null ? "Download" : "Retry")
                     </button>
                 }
-                <button class="trk-more" aria-label="More" onclick="ytdlUI.sheet(this)">⋯</button>
+                <button class="trk-more" aria-label="More" onclick="ytdlUI.sheet(this)">
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:3"><path d="M5 12h.01M12 12h.01M19 12h.01" /></svg>
+                </button>
+
 
                 @* Driven by the sheet — see the note in Playlists.razor. *@
                 <span class="row-ops">

@@ -2,14 +2,16 @@
 
 /* ============================================================================
    My Music — design system
-   Phone-shaped single column: header / scrolling view / mini player / tab bar.
-   Lime accent on near-black, Space Grotesk for anything that reads as a label
-   or a number, IBM Plex Sans for prose. Fonts are self-hosted (see fonts.css):
-   the app must render identically with no network.
+   Phone: one column — header / scrolling view / mini player / tab bar.
+   Desktop (≥ 1024px, end of file): sidebar / view / now-playing panel over a
+   player bar. Lime accent on near-black, Space Grotesk for anything that reads
+   as a label or a number, IBM Plex Sans for prose. Fonts are self-hosted (see
+   fonts.css): the app must render identically with no network.
    ========================================================================== */
 
 :root {
-    --bg: #06070A;          /* backdrop behind the phone column */
+    color-scheme: dark;   /* dark native scrollbars and form controls */
+    --bg: #06070A;         /* backdrop behind the phone column */
     --surface: #0A0B0D;     /* the column itself */
     --card: #101216;
     --card-2: #14161B;      /* inputs */
@@ -68,6 +70,17 @@ a { color: var(--accent); text-decoration: none; }
 a:hover { color: var(--accent-hi); }
 input, button, textarea { font-family: inherit; }
 
+/* Stroke icons (inline SVG); .ico-fill for the solid transport glyphs. */
+.ico {
+    width: 20px; height: 20px; flex: 0 0 auto;
+    fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.ico-fill { fill: currentColor; stroke: none; }
+/* A play button carries both glyphs; player.js sets .is-playing. */
+.i-play, .i-pause { display: grid; place-items: center; }
+.i-pause, .is-playing .i-play { display: none; }
+.is-playing .i-pause { display: grid; }
+
 @keyframes mmPulse { 0%, 100% { opacity: 1 } 50% { opacity: .35 } }
 @keyframes mmUp    { from { transform: translateY(14px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
 @keyframes mmSheet { from { transform: translateY(100%) } to { transform: translateY(0) } }
@@ -95,23 +108,25 @@ input, button, textarea { font-family: inherit; }
     padding: calc(14px + var(--safe-t)) max(16px, var(--safe-r)) 10px max(16px, var(--safe-l));
 }
 .logo {
-    width: 30px; height: 30px; border-radius: 9px; flex: 0 0 auto;
+    width: 32px; height: 32px; border-radius: 8px; flex: 0 0 auto;
     background: var(--accent); color: var(--on-accent);
     display: grid; place-items: center;
     font-family: var(--display); font-weight: 700; font-size: 13px;
 }
+.brand { display: none; font-family: var(--display); font-weight: 700; font-size: 18px; letter-spacing: -.01em; }
 .head-main { flex: 1; min-width: 0; }
-.head-title { font-family: var(--display); font-weight: 700; font-size: 17px; letter-spacing: -.01em; line-height: 1.1; }
-.head-sub { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 11px; color: var(--muted); }
-.head-dot { width: 5px; height: 5px; border-radius: 999px; background: var(--accent); animation: mmPulse 2.4s ease-in-out infinite; flex: 0 0 auto; }
+.head-title { font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: -.01em; line-height: 1.1; }
+.head-sub { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; color: var(--text-2); }
+.head-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--accent); animation: mmPulse 2.4s ease-in-out infinite; flex: 0 0 auto; }
 body.no-circuit .head-dot { background: var(--muted); animation: none; }
 
 .icon-btn {
-    width: 40px; height: 40px; flex: 0 0 auto;
-    border-radius: 12px; border: 0; cursor: pointer;
-    background: rgba(255, 255, 255, .06); color: var(--text-2); font-size: 15px;
+    width: 44px; height: 44px; flex: 0 0 auto;
+    border-radius: 999px; border: 0; cursor: pointer;
+    display: grid; place-items: center;
+    background: transparent; color: var(--text-2); font-size: 15px;
 }
-.icon-btn:hover { color: var(--text); }
+.icon-btn:hover { color: var(--text); background: rgba(255, 255, 255, .05); }
 .icon-btn.on { background: var(--accent-10); color: var(--accent); }
 
 .search-wrap { flex: 0 0 auto; padding: 0 max(16px, var(--safe-r)) 10px max(16px, var(--safe-l)); }
@@ -124,64 +139,68 @@ body.no-circuit .head-dot { background: var(--muted); animation: none; }
     font-size: 16px;
 }
 .search-input:focus, .text-input:focus { border-color: var(--accent-45); }
-.search-input::placeholder, .text-input::placeholder { color: var(--dim); }
+.search-input::placeholder, .text-input::placeholder { color: var(--muted); }
+.search-input { border-radius: 999px; }
 
 .app-main {
     flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin; scrollbar-color: var(--line-3) transparent;
     /* Keep rubber-banding inside the list instead of dragging the whole app around. */
     overscroll-behavior: contain;
     padding: 4px max(12px, var(--safe-r)) 18px max(12px, var(--safe-l));
 }
 .app-main h1 { font-family: var(--display); font-size: 19px; font-weight: 700; letter-spacing: -.01em; margin: 6px 2px 12px; }
 .app-main h2, .subhead { font-family: var(--display); font-size: 15px; font-weight: 700; margin: 20px 2px 10px; }
+/* The view's own heading: the phone header already names it, so desktop only. */
+.app-main h1.page-h1 { display: none; }
 
-/* Tab bar. Three destinations, matching the three things you do: listen to a
-   list, find a track, add more. */
+/* Tab bar: Playlists / Library / Players, the active one marked by a lime bar above
+   its icon. The mini player above it is the way back to what is playing. */
 .tabbar {
     flex: 0 0 auto; display: flex; gap: 2px;
     border-top: 1px solid var(--line); background: var(--nav);
-    padding: 6px max(6px, var(--safe-r)) calc(10px + var(--safe-b)) max(6px, var(--safe-l));
+    padding: 0 max(6px, var(--safe-r)) calc(8px + var(--safe-b)) max(6px, var(--safe-l));
 }
 .tab {
-    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
-    height: 54px; border: 0; border-radius: 12px; cursor: pointer;
-    background: transparent; color: var(--muted-2); text-decoration: none;
+    position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    height: 58px; border: 0; cursor: pointer;
+    background: transparent; color: var(--muted); text-decoration: none;
+}
+.tab::before {
+    content: ''; position: absolute; top: 0; left: 50%; width: 24px; height: 3px; margin-left: -12px;
+    border-radius: 0 0 3px 3px; background: transparent;
 }
 .tab:hover { color: var(--text-2); }
-.tab.active { background: var(--accent-08); color: var(--accent); }
-.tab.active:hover { color: var(--accent); }
-.tab-i { font-size: 16px; line-height: 1; }
-.tab-l { font-size: 10.5px; font-weight: 600; letter-spacing: .01em; }
-
-/* The "Playing" tab exists only while something is loaded — player.js puts .has-np on
-   <body> whenever there is a current track. The other two tabs are flex:1, so they simply
-   share the room back when it's hidden. */
-.tab-np { display: none; color: var(--accent); }
-body.has-np .tab-np { display: flex; }
+.tab.active, .tab.active:hover { color: var(--text); }
+.tab.active::before { background: var(--accent); }
+.tab-i { width: 22px; height: 22px; }
+.tab-l { font-size: 11px; font-weight: 500; letter-spacing: .01em; }
+/* Desktop sidebar only; on a phone the Add page is reached from Library. */
+.tab-add { display: none; }
 
 /* ------------------------------------------------------------- controls -- */
 
 .btn {
-    height: 46px; padding: 0 18px; border: 0; border-radius: 13px; cursor: pointer;
+    height: 46px; padding: 0 22px; border: 0; border-radius: 999px; cursor: pointer;
     font-family: var(--display); font-weight: 700; font-size: 14px;
     background: var(--accent); color: var(--on-accent);
 }
 .btn:hover { background: var(--accent-hi); }
 .btn:disabled { opacity: .4; cursor: not-allowed; }
 .btn-ghost, .btn-mini {
-    border: 1px solid var(--line-2); background: transparent; color: var(--muted);
-    border-radius: 10px; cursor: pointer; font-family: var(--body); font-weight: 500;
+    border: 1px solid var(--line-3); background: transparent; color: var(--text-2);
+    border-radius: 999px; cursor: pointer; font-family: var(--body); font-weight: 500;
 }
-.btn-ghost { height: 40px; padding: 0 14px; font-size: 13px; }
-.btn-mini { min-height: 34px; padding: 0 10px; font-size: 12.5px; white-space: nowrap; }
-.btn-ghost:hover, .btn-mini:hover { color: var(--text); border-color: var(--line-3); }
+.btn-ghost { height: 40px; padding: 0 16px; font-size: 13px; }
+.btn-mini { min-height: 36px; padding: 0 14px; font-size: 13px; white-space: nowrap; }
+.btn-ghost:hover, .btn-mini:hover { color: var(--text); border-color: var(--muted-2); }
 .btn-mini:disabled { opacity: .35; cursor: not-allowed; }
 .btn-dashed {
-    height: 46px; border-radius: 13px; border: 1px dashed var(--line-3);
+    height: 46px; border-radius: 14px; border: 1px dashed var(--line-3);
     background: transparent; color: var(--muted); font-size: 14px; font-weight: 500; cursor: pointer; width: 100%;
 }
 .btn-dashed:hover { color: var(--text-2); border-color: var(--muted-2); }
-.btn-danger { background: var(--danger-bg); color: var(--danger); border: 0; height: 40px; padding: 0 14px; border-radius: 10px; cursor: pointer; font-size: 13px; }
+.btn-danger { background: var(--danger-bg); color: var(--danger); border: 0; height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; font-size: 13px; }
 
 .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .header-actions { display: flex; gap: 8px; }
@@ -196,23 +215,33 @@ body.has-np .tab-np { display: flex; }
 .pl-card { border: 1px solid var(--line); border-radius: 16px; background: var(--card); overflow: hidden; }
 .pl-card.is-current { border-color: var(--accent-22); }
 
-.pl-head { display: flex; align-items: center; gap: 12px; padding: 14px; }
-.pl-id { flex: 1; min-width: 0; cursor: pointer; background: none; border: 0; padding: 0; text-align: left; color: inherit; }
+.pl-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px; }
+.pl-id { flex: 1 1 180px; min-width: 0; display: flex; align-items: center; gap: 12px; cursor: pointer; background: none; border: 0; padding: 0; text-align: left; color: inherit; }
+/* Monogram tile, like a track's: a playlist has no cover art either. */
+.pl-art {
+    width: 52px; height: 52px; flex: 0 0 auto; border-radius: 10px;
+    display: grid; place-items: center;
+    font-family: var(--display); font-weight: 700; font-size: 16px; color: rgba(255, 255, 255, .9);
+}
+.pl-text { display: block; flex: 1; min-width: 0; }
 .pl-name-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.pl-caret { font-size: 9px; color: var(--muted-2); width: 10px; flex: 0 0 auto; }
-.pl-name { display: block; min-width: 0; font-family: var(--display); font-size: 16px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pl-meta { display: block; margin-top: 4px; padding-left: 18px; font-size: 11.5px; color: var(--muted-2); }
+.pl-caret { font-size: 9px; color: var(--muted); width: 10px; flex: 0 0 auto; }
+.pl-name { display: block; min-width: 0; font-family: var(--display); font-size: 17px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-meta { display: block; margin-top: 4px; padding-left: 18px; font-size: 12px; color: var(--muted); }
+.pl-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 
 .pl-round {
-    width: 44px; height: 44px; flex: 0 0 auto; border-radius: 999px; cursor: pointer;
+    width: 48px; height: 48px; flex: 0 0 auto; border-radius: 999px; cursor: pointer;
     display: grid; place-items: center; font-size: 14px;
     border: 0; background: var(--accent); color: var(--on-accent);
 }
 .pl-round:hover { background: var(--accent-hi); }
 .pl-ghost {
     width: 44px; height: 44px; flex: 0 0 auto; border-radius: 999px; cursor: pointer; font-size: 15px;
-    border: 1px solid var(--line-2); background: transparent; color: var(--text-2);
+    display: grid; place-items: center;
+    border: 1px solid var(--line-3); background: transparent; color: var(--text-2);
 }
+.pl-ghost:hover { color: var(--text); border-color: var(--muted-2); }
 .pl-ghost.on { border-color: var(--accent-45); color: var(--accent); }
 /* Download toggle states: ⬇ none / n-of-m partial / % busy / ✓ saved / ↻ stale. */
 .dl-toggle.saved { border-color: var(--accent-45); color: var(--accent); }
@@ -235,13 +264,14 @@ body.has-np .tab-np { display: flex; }
 /* ----------------------------------------------------------- track rows -- */
 
 .trk { display: flex; align-items: center; gap: 2px; padding: 6px; border-radius: 12px; }
-.trk.playing { background: rgba(200, 240, 74, .05); }
+.trk:hover { background: rgba(255, 255, 255, .03); }
+.trk.playing { background: var(--accent-08); }
 .trk-hit {
     flex: 1; min-width: 0; display: flex; align-items: center; gap: 11px;
     cursor: pointer; background: none; border: 0; padding: 0; text-align: left; color: inherit;
 }
 .trk-art {
-    width: 42px; height: 42px; flex: 0 0 auto; border-radius: 9px;
+    width: 44px; height: 44px; flex: 0 0 auto; border-radius: 8px;
     display: grid; place-items: center;
     font-family: var(--display); font-weight: 700; font-size: 12px; color: rgba(255, 255, 255, .85);
 }
@@ -282,7 +312,7 @@ body.has-np .tab-np { display: flex; }
 }
 .trk-off.busy { color: var(--accent); animation: mmPulse 1.4s ease-in-out infinite; }
 .trk-dur { font-size: 11.5px; color: var(--dim); font-family: var(--display); flex: 0 0 auto; }
-.trk-more { width: 36px; height: 44px; flex: 0 0 auto; border-radius: 10px; border: 0; background: transparent; color: var(--muted-2); font-size: 16px; cursor: pointer; }
+.trk-more { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 999px; border: 0; background: transparent; color: var(--muted); font-size: 16px; cursor: pointer; display: grid; place-items: center; }
 .trk-more:hover { color: var(--text-2); background: rgba(255, 255, 255, .04); }
 .row-ops { display: none; }
 
@@ -300,11 +330,12 @@ body.has-np .tab-np { display: flex; }
 .chips { display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 12px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
 .chip {
-    flex: 0 0 auto; height: 34px; padding: 0 14px; border-radius: 999px; cursor: pointer;
-    font-size: 12.5px; font-weight: 500;
-    border: 1px solid var(--line-2); background: transparent; color: var(--muted);
+    flex: 0 0 auto; height: 36px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+    font-size: 13px; font-weight: 500;
+    border: 0; background: var(--card-2); color: var(--text-2);
 }
-.chip.on { border-color: var(--accent-45); background: var(--accent-10); color: var(--accent); }
+.chip:hover { color: var(--text); }
+.chip.on { background: var(--text); color: var(--on-accent); }
 
 .storage { margin-top: 16px; padding: 14px; border: 1px solid var(--line); border-radius: 13px; background: var(--card); }
 .storage-bar { margin-top: 9px; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, .09); overflow: hidden; }
@@ -315,29 +346,33 @@ body.has-np .tab-np { display: flex; }
 /* --------------------------------------------------------- mini player -- */
 
 #np-slot { flex: 0 0 auto; }
-.np-bar { display: none; margin: 0 max(10px, var(--safe-r)) 6px max(10px, var(--safe-l)); border-radius: 14px; background: var(--elev); border: 1px solid var(--line); overflow: hidden; }
-.np-bar.show { display: block; }
-.np-prog { height: 2px; background: rgba(255, 255, 255, .08); }
+/* Up for as long as a track is loaded (body.has-np): on a phone it is the way back to the
+   full player, on desktop it is the player bar. */
+.np-bar { display: none; position: relative; margin: 0 max(10px, var(--safe-r)) 8px max(10px, var(--safe-l)); border-radius: 14px; background: var(--elev); border: 1px solid var(--line); overflow: hidden; }
+.np-bar.show, body.has-np .np-bar { display: block; }
+.np-prog { position: absolute; left: 12px; right: 12px; bottom: 3px; height: 2px; border-radius: 999px; background: rgba(255, 255, 255, .10); overflow: hidden; }
 .np-prog-fill { height: 100%; width: 0; background: var(--accent); }
-.np-row { display: flex; align-items: center; gap: 11px; padding: 9px 10px; }
-.np-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 11px; cursor: pointer; background: none; border: 0; padding: 0; text-align: left; color: inherit; }
-.np-art { width: 42px; height: 42px; flex: 0 0 auto; border-radius: 10px; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 12px; color: rgba(255, 255, 255, .85); background: #1B1F26; }
+.np-row { display: flex; align-items: center; gap: 4px; padding: 8px 8px 11px; }
+.np-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; cursor: pointer; background: none; border: 0; padding: 0; text-align: left; color: inherit; }
+.np-art { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 8px; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 13px; color: rgba(255, 255, 255, .9); background: #1B1F26; }
 .np-meta { display: block; min-width: 0; flex: 1; }
-.np-title { display: block; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.np-sub { display: block; font-size: 11.5px; color: var(--muted-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-title { display: block; font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-sub { display: block; margin-top: 1px; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .np-play {
     position: relative; width: 44px; height: 44px; flex: 0 0 auto;
     border-radius: 999px; border: 0; cursor: pointer;
-    background: var(--accent); color: var(--on-accent); font-size: 14px;
+    background: transparent; color: var(--text); font-size: 14px;
     display: grid; place-items: center;
 }
+.np-play .ico { width: 22px; height: 22px; }
 .np-play.loading { color: transparent; }
 .np-play.loading::after {
     content: ''; position: absolute; width: 18px; height: 18px;
-    border: 2.5px solid rgba(10, 11, 13, .3); border-top-color: var(--on-accent);
+    border: 2.5px solid var(--line-3); border-top-color: var(--accent);
     border-radius: 50%; animation: mmSpin .8s linear infinite;
 }
-.np-skip { width: 40px; height: 44px; flex: 0 0 auto; border: 0; border-radius: 10px; background: transparent; color: var(--text-2); font-size: 13px; cursor: pointer; }
+.np-skip { width: 40px; height: 44px; flex: 0 0 auto; border: 0; border-radius: 999px; background: transparent; color: var(--text-2); cursor: pointer; display: grid; place-items: center; }
+.np-skip:hover { color: var(--text); }
 .np-status { display: none; font-size: 11.5px; color: var(--danger); padding: 0 12px 9px; line-height: 1.4; }
 .np-status.show { display: block; }
 
@@ -361,19 +396,20 @@ body.has-np .tab-np { display: flex; }
 }
 .npf-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; min-height: 0; overflow: hidden; }
 .npf-art {
-    flex: 1 1 auto; min-height: 0; max-width: 100%; aspect-ratio: 1; margin: 0 auto;
-    border-radius: 22px; display: grid; place-items: center;
-    font-family: var(--display); font-weight: 700; font-size: 52px; color: rgba(255, 255, 255, .9);
+    flex: 0 1 auto; min-height: 0; width: min(100%, 44dvh); aspect-ratio: 1; margin: 0 auto;
+    border-radius: 16px; display: grid; place-items: center;
+    font-family: var(--display); font-weight: 700; font-size: 96px; color: rgba(255, 255, 255, .9);
     background: #1B1F26;
 }
 /* Lyrics / karaoke. The active line is filled left-to-right in the accent colour by
    clipping a gradient to the text, so the wipe tracks playback position exactly. */
 .npf-tab {
-    height: 40px; padding: 0 12px; flex: 0 0 auto;
-    border: 0; border-radius: 12px; cursor: pointer;
-    font-size: 12px; font-weight: 600;
-    background: rgba(255, 255, 255, .06); color: var(--text-2);
+    height: 40px; padding: 0 16px; flex: 0 0 auto;
+    border: 1px solid var(--line-3); border-radius: 999px; cursor: pointer;
+    font-size: 13px; font-weight: 500;
+    background: transparent; color: var(--text-2);
 }
+.npf-tab.on { border-color: var(--accent-45); }
 .npf-tab.on { background: var(--accent-10); color: var(--accent); }
 .npf-lyrics { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 2px; scrollbar-width: none; }
 .npf-lyrics::-webkit-scrollbar { display: none; }
@@ -418,25 +454,29 @@ body.has-np .tab-np { display: flex; }
 }
 
 .npf-meta { flex: 0 0 auto; }
-.npf-title { font-family: var(--display); font-size: 22px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
-.npf-artist { margin-top: 6px; font-size: 14px; color: var(--muted); }
+.npf-title { font-family: var(--display); font-size: 24px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
+.npf-artist { margin-top: 4px; font-size: 15px; color: var(--text-2); }
 .npf-badge {
     margin-top: 12px; display: inline-block; font-size: 11.5px; font-weight: 600;
     padding: 5px 10px; border-radius: 999px;
     color: var(--muted); background: rgba(255, 255, 255, .06);
 }
 .npf-badge.on { color: var(--accent); background: var(--accent-10); }
+.npf-badge:empty { display: none; }
 .npf-seek { height: 18px; display: flex; align-items: center; cursor: pointer; }
 .npf-track { width: 100%; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, .11); overflow: hidden; }
 .npf-fill { height: 100%; width: 0; border-radius: 999px; background: var(--accent); }
 .npf-times { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted-2); font-family: var(--display); }
 .npf-ctl { display: flex; align-items: center; justify-content: space-between; }
-.npf-ctl button { border: 0; background: transparent; cursor: pointer; color: var(--text); }
-.npf-side { width: 44px; height: 44px; border-radius: 12px; font-size: 16px; color: var(--dim-2) !important; }
+.npf-ctl button { border: 0; background: transparent; cursor: pointer; color: var(--text); display: grid; place-items: center; }
+.npf-side { width: 44px; height: 44px; border-radius: 999px; font-size: 16px; color: var(--text-2) !important; }
+.npf-side .ico { width: 22px; height: 22px; }
 .npf-side.on { color: var(--accent) !important; }
-.npf-step { width: 52px; height: 52px; border-radius: 14px; font-size: 15px; color: #E7E6E2 !important; }
+.npf-step { width: 52px; height: 52px; border-radius: 999px; font-size: 15px; color: #E7E6E2 !important; }
+.npf-step .ico { width: 28px; height: 28px; }
+.npf-play .ico { width: 30px; height: 30px; }
 .npf-play {
-    position: relative; width: 68px; height: 68px; border-radius: 999px; font-size: 19px;
+    position: relative; width: 72px; height: 72px; border-radius: 999px; font-size: 19px;
     background: var(--accent) !important; color: var(--on-accent) !important;
     display: grid; place-items: center;
 }
@@ -477,9 +517,12 @@ body.has-np .tab-np { display: flex; }
 /* --------------------------------------------------------- add / jobs -- */
 
 .dl-intro { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 16px; }
-.formats { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 12px; }
-.chk { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-size: 12.5px; color: var(--muted); }
+.formats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.chk { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-size: 13px; color: var(--text-2); }
 .chk input { accent-color: var(--accent); width: 16px; height: 16px; }
+/* The output choices read as toggle pills: lime when ticked. */
+.formats .chk { height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-3); }
+.formats .chk:has(input:checked) { border-color: var(--accent-45); background: var(--accent-08); color: var(--accent); }
 .playlist-opt { margin-top: 12px; font-size: 12.5px; color: var(--muted); }
 .actions { margin-top: 14px; }
 .actions .btn { width: 100%; }
@@ -585,9 +628,10 @@ body.no-circuit .needs-circuit { opacity: .32; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { #btn-sync.spin { animation: none; } }
 
 .add-track-sources { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
-.add-source { flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 4px; padding: 14px; border: 1px dashed var(--line-3); border-radius: 13px; cursor: pointer; }
-.add-source:hover { border-color: var(--muted-2); }
-.add-source-title { font-size: 13.5px; font-weight: 600; }
+.add-source { flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--card-2); cursor: pointer; color: var(--text); }
+.add-source:hover { border-color: var(--accent-45); color: var(--text); }
+.add-source-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.add-source-title .ico { width: 18px; height: 18px; color: var(--accent); }
 .field-label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
 .file-input { font-size: 12px; color: var(--muted-2); margin-top: 6px; }
 .upload-progress { margin-top: 14px; }
@@ -668,7 +712,8 @@ body:not(.has-players) .pl-cast { display: none; }
 .plr-ctl { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
 .plr-btn {
     width: 44px; height: 44px; flex: 0 0 auto; border-radius: 999px; cursor: pointer; font-size: 13px;
-    border: 1px solid var(--line-2); background: transparent; color: var(--text-2);
+    display: grid; place-items: center;
+    border: 1px solid transparent; background: transparent; color: var(--text);
 }
 .plr-btn:hover { color: var(--text); border-color: var(--line-3); }
 .plr-btn.on { border-color: var(--accent-45); color: var(--accent); }
@@ -681,8 +726,126 @@ body:not(.has-players) .pl-cast { display: none; }
 .plr-pick { display: flex; gap: 8px; margin-top: 14px; }
 .plr-pick select { flex: 1; min-width: 0; height: 46px; }
 .plr-flash { margin-top: 10px; font-size: 12.5px; color: var(--accent); }
-.plr-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-top: 14px;
-            padding-top: 12px; border-top: 1px solid var(--line); }
-.plr-mute { width: 36px; height: 36px; flex: 0 0 auto; border-radius: 999px; cursor: pointer; font-size: 14px;
+/* Stop / Reload / Rename / Release: always on the card, as plain text actions. */
+.plr-foot { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px -6px -6px;
+            padding-top: 6px; border-top: 1px solid var(--line); }
+.plr-foot .btn-mini { min-height: 40px; border: 0; padding: 0 10px; color: var(--text-2); }
+.plr-foot .btn-mini:hover { color: var(--text); background: rgba(255, 255, 255, .04); }
+.plr-foot .plr-release { color: var(--danger); }
+.plr-mute { width: 40px; height: 40px; flex: 0 0 auto; border-radius: 999px; cursor: pointer; font-size: 14px;
+            display: grid; place-items: center; color: var(--text-2);
             border: 1px solid transparent; background: transparent; }
+.plr-mute .ico { width: 18px; height: 18px; }
 .plr-mute.on { border-color: #E3B341; }
+
+.np-ctl { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+
+/* ------------------------------------------------------------ desktop -- */
+/* Sidebar (header + search + nav as one column) / view / now-playing panel, with the
+   player bar across the bottom. The full player becomes the panel: same element, same
+   open/close state, docked instead of covering the view. */
+
+@media (min-width: 1024px) {
+    .app {
+        max-width: none; padding: 8px; gap: 0;
+        display: grid;
+        grid-template-columns: 264px minmax(0, 1fr) auto;
+        grid-template-rows: auto auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            "head main panel"
+            "srch main panel"
+            "nav  main panel"
+            "bar  bar  bar";
+        background: var(--bg); border: 0;
+    }
+
+    /* The three sidebar pieces share one surface, drawn as one card. */
+    .app-head, .search-wrap, .tabbar {
+        margin-right: 8px; background: var(--surface);
+        border: 1px solid var(--line); border-top: 0; border-bottom: 0;
+    }
+    .app-head {
+        grid-area: head; flex-wrap: wrap; row-gap: 14px;
+        padding: 18px 12px 12px 20px;
+        border-top: 1px solid var(--line); border-radius: 16px 16px 0 0;
+    }
+    .app-head { gap: 6px; }
+    .app-head .icon-btn { width: 40px; height: 40px; }
+    .brand { display: block; flex: 1; min-width: 0; margin-left: 4px; white-space: nowrap; }
+    .head-main { order: 1; flex: 1 1 100%; }
+    .head-title { display: none; }
+    .head-sub { margin-top: 0; padding: 10px 12px; border-radius: 12px; background: var(--card); font-size: 13px; }
+    .search-wrap { grid-area: srch; padding: 0 16px 8px; }
+
+    .tabbar {
+        grid-area: nav; flex-direction: column; justify-content: flex-start; gap: 4px;
+        padding: 8px 16px 16px;
+        border-bottom: 1px solid var(--line); border-radius: 0 0 16px 16px;
+    }
+    .tab {
+        flex: 0 0 auto; flex-direction: row; justify-content: flex-start; gap: 14px;
+        height: 44px; padding: 0 16px; border-radius: 999px; color: var(--text-2);
+    }
+    .tab::before { display: none; }
+    .tab.active { background: var(--elev); }
+    .tab-i { width: 20px; height: 20px; }
+    .tab-l { font-size: 15px; }
+    .tab-add {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        height: 44px; margin-top: 12px; border-radius: 999px;
+        border: 1px solid var(--accent-45); background: var(--accent-08); color: var(--accent);
+        font-size: 14px; font-weight: 600;
+    }
+    .tab-add:hover, .tab-add.active { background: var(--accent-10); color: var(--accent-hi); }
+
+    .app-main {
+        grid-area: main;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+        padding: 28px 32px 32px;
+    }
+    .app-main h1.page-h1 { display: block; font-size: 44px; line-height: 1.1; margin: 0 0 24px; }
+
+    /* Player bar: track on the left, transport in the middle. */
+    #np-slot { grid-area: bar; }
+    body.has-np #np-slot { margin-top: 8px; }
+    .np-bar { margin: 0; border-radius: 16px; background: var(--surface); }
+    .np-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 24px; padding: 12px 20px 14px; }
+    .np-art { width: 56px; height: 56px; border-radius: 10px; font-size: 16px; }
+    .np-ctl { gap: 8px; }
+    .np-play { width: 48px; height: 48px; background: var(--accent); color: var(--on-accent); }
+    .np-play:hover { background: var(--accent-hi); }
+    .np-play.loading::after { border-color: rgba(10, 11, 13, .3); border-top-color: var(--on-accent); }
+    .np-prog { left: 20px; right: 20px; bottom: 5px; }
+    .np-status { padding: 0 20px 12px; }
+
+    /* Now playing as a docked panel. */
+    .np-full {
+        position: relative; inset: auto; z-index: auto;
+        grid-area: panel; width: 340px; margin-left: 8px;
+        padding: 16px; gap: 0;
+        border: 1px solid var(--line); border-radius: 16px;
+    }
+    .np-full.show { animation: none; }
+    #npf-close .ico { transform: rotate(-90deg); }
+    .npf-body { justify-content: flex-start; gap: 18px; padding-top: 12px; overflow-y: auto; }
+    .npf-art { flex: 0 0 auto; width: 100%; font-size: 80px; }
+    .npf-title { font-size: 22px; }
+    .npf-ctl { margin-top: 4px; }
+    .npf-play { width: 60px; height: 60px; }
+
+    /* Sheets and dialogs float in the middle instead of rising from the bottom edge. */
+    .sheet-scrim { align-items: center; justify-content: center; }
+    .sheet { width: min(440px, 100%); border: 1px solid var(--line-2); border-radius: 20px; padding: 16px; }
+    .sheet-grip { display: none; }
+    .modal {
+        left: 50%; right: auto; top: 50%; bottom: auto; transform: translate(-50%, -50%);
+        width: min(560px, calc(100% - 48px)); padding: 20px;
+    }
+    .ytdl-toast { bottom: 120px; }
+
+    /* Wide pages: player cards in a grid, the add card across it. */
+    .plr-page { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; align-items: start; }
+    .plr-page > .plr-add, .plr-page > .btn-dashed { grid-column: 1 / -1; }
+    .pl-art { width: 64px; height: 64px; font-size: 20px; }
+    .pl-head { padding: 16px; gap: 10px; }
+}
