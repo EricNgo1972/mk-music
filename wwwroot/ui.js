@@ -132,7 +132,13 @@ window.ytdlUI = (function () {
         el.addEventListener('click', function (e) { if (e.target === el) close(); });
         return el;
     }
-    function close() { var el = $('ytdl-sheet'); if (el) el.classList.remove('show'); }
+    // .closing plays the exit (app.css); keep in step with its 160ms.
+    function close() {
+        var el = $('ytdl-sheet');
+        if (!el || !el.classList.contains('show') || el.classList.contains('closing')) return;
+        el.classList.add('closing');
+        el._closeT = setTimeout(function () { el.classList.remove('show', 'closing'); }, 160);
+    }
 
     function item(glyph, label, meta, onClick, danger) {
         var b = document.createElement('button');
@@ -227,6 +233,7 @@ window.ytdlUI = (function () {
             }));
         });
 
+        clearTimeout(el._closeT); el.classList.remove('closing');
         el.classList.add('show');
     }
 
