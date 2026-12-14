@@ -864,8 +864,12 @@ body:not(.has-players) .pl-cast { display: none; }
     #np-slot { grid-area: bar; }
     body.has-np #np-slot { margin-top: 8px; }
     .np-bar { margin: 0; border-radius: 16px; background: var(--surface); }
-    .np-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 24px; padding: 12px 20px 14px; }
-    .np-open { justify-self: start; max-width: 100%; }
+    /* The whole bar opens the panel: the track button spans every column, the transport sits on top. */
+    .np-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); padding: 0; }
+    .np-open { grid-column: 1 / -1; grid-row: 1; padding: 12px 20px 14px; border-radius: 16px; transition: background .15s; }
+    .np-open:hover { background: rgba(255, 255, 255, .025); }
+    .np-ctl { grid-column: 2; grid-row: 1; position: relative; z-index: 1; }
+    .np-prog { pointer-events: none; }
     .np-art { width: 56px; height: 56px; border-radius: 10px; font-size: 16px; }
     .np-ctl { gap: 8px; }
     .np-play { width: 48px; height: 48px; background: var(--accent); color: var(--on-accent); }
