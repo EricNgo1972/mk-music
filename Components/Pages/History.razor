@@ -10,6 +10,8 @@
 
 <PageTitle>Library</PageTitle>
 
+<h1 class="page-h1">Library</h1>
+
 @* Two facts, both known on the server: Downloaded / Not downloaded is whether the server
    has the audio; "On player" is whether a paired player (the phone playing in the shop)
    has saved it, as that player last reported. ui.js filters rows client-side. *@
@@ -35,13 +37,19 @@
         <div class="field-label">Add a track to your library</div>
         <div class="add-track-sources">
             <label class="add-source">
-                <span class="add-source-title">⬆ Upload audio</span>
+                <span class="add-source-title">
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg>
+                    Upload audio
+                </span>
                 <span class="hint">@UploadService.AllowedExtsLabel — from this device</span>
                 <InputFile OnChange="OnUpload" multiple accept="audio/*" class="file-input" />
             </label>
-            @* The only way in to the Add page now that it no longer has a tab of its own. *@
+            @* On a phone this is the only way in to the Add page; desktop also has it in the sidebar. *@
             <a class="add-source" href="download">
-                <span class="add-source-title">↓ From YouTube</span>
+                <span class="add-source-title">
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /> <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /> <path d="m9 15 6-6" /></svg>
+                    From YouTube
+                </span>
                 <span class="hint">paste a link — download it whenever you want</span>
             </a>
         </div>
@@ -159,7 +167,9 @@ else
                         @(Jobs.FetchProgress(r.Id)?.Error is null ? "Download" : "Retry")
                     </button>
                 }
-                <button class="trk-more" aria-label="More" onclick="ytdlUI.sheet(this)">⋯</button>
+                <button class="trk-more" aria-label="More" onclick="ytdlUI.sheet(this)">
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" /></svg>
+                </button>
 
                 @* Driven by the sheet — see the note in Playlists.razor. *@
                 <span class="row-ops">

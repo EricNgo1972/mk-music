@@ -128,8 +128,8 @@
                 var mine = !card || (vm.ctx && card.getAttribute('data-pl-card') === vm.ctxId);
                 b.classList.toggle('on', vm.shuffle && !!mine);
             });
-            // The "Playing" tab is a function of whether a track is selected — never a
-            // flag someone has to remember to clear.
+            // The mini bar shows whenever a track is selected — never a flag someone has to
+            // remember to clear.
             document.body.classList.toggle('has-np', !!vm.url);
             paintedUrl = vm.url; paintedCtx = vm.ctxId; paintedNone = false;
         }
@@ -143,11 +143,10 @@
         txt(elStatus, vm.note);
         if (elStatus) elStatus.classList.toggle('show', !!vm.note);
 
-        var glyph = vm.playing ? '❙❙' : '▶';
         var loading = vm.status === 'loading';
         [elPlay, $('npf-play')].forEach(function (b) {
             if (!b) return;
-            txt(b, glyph);
+            b.classList.toggle('is-playing', vm.playing);
             b.classList.toggle('loading', loading);
         });
 
@@ -184,16 +183,30 @@
 
     // --- the mini bar + full-screen now playing (created once, re-attached as needed) ---
     // The mini bar mounts into #np-slot so it sits between the scrolling view and the tab
-    // bar; the full player is absolutely positioned over the whole app column.
+    // bar; the full player covers the app column on a phone and docks as a panel on desktop.
     //
     // NEITHER is part of the server's markup, so a Blazor re-render or an enhanced
     // navigation sweeps them out of the document. We therefore keep our own references
     // and put the SAME nodes back rather than rebuilding: the <audio> inside the bar is
     // what is actually playing, and a fresh one would leave the old, detached element
     // playing on forever with no way to reach it. That detached state is also invisible
-    // from the outside — document.body still takes the .has-np class, so the "Playing"
-    // tab appears while the bar it refers to is no longer on the page.
+    // from the outside — document.body still takes the .has-np class while the bar it
+    // refers to is no longer on the page.
     var barEl = null, fullEl = null;
+
+    // Lucide icons (lucide.dev, ISC), sized and coloured by app.css (.ico). The play button carries both
+    // glyphs; .is-playing picks one.
+    function ico(d, fill) {
+        return '<svg class="ico' + (fill ? ' ico-fill' : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
+    }
+    var I_PLAY = ico('<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />', true);
+    var I_PAUSE = ico('<rect x="14" y="3" width="5" height="18" rx="1" /> <rect x="5" y="3" width="5" height="18" rx="1" />', true);
+    var I_PREV = ico('<path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z" /> <path d="M3 20V4" />', true);
+    var I_NEXT = ico('<path d="M21 4v16" /> <path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" />', true);
+    var I_SHUFFLE = ico('<path d="m18 14 4 4-4 4" /> <path d="m18 2 4 4-4 4" /> <path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" /> <path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" /> <path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" />');
+    var I_REPEAT = ico('<path d="m17 2 4 4-4 4" /> <path d="M3 11v-1a4 4 0 0 1 4-4h14" /> <path d="m7 22-4-4 4-4" /> <path d="M21 13v1a4 4 0 0 1-4 4H3" />');
+    var I_DOWN = ico('<path d="m6 9 6 6 6-6" />');
+    var PLAY_PAUSE = '<span class="i-play">' + I_PLAY + '</span><span class="i-pause">' + I_PAUSE + '</span>';
 
     function injectBar() {
         if (!barEl) {
@@ -208,8 +221,11 @@
                     '<span class="np-meta"><span class="np-title" id="np-title">—</span>' +
                     '<span class="np-sub" id="np-sub"></span></span>' +
                   '</button>' +
-                  '<button class="np-play" id="np-play" aria-label="Play/Pause">▶</button>' +
-                  '<button class="np-skip" id="np-next" aria-label="Next">▶▶</button>' +
+                  '<span class="np-ctl">' +
+                    '<button class="np-skip" id="np-prev" aria-label="Previous">' + I_PREV + '</button>' +
+                    '<button class="np-play" id="np-play" aria-label="Play/Pause">' + PLAY_PAUSE + '</button>' +
+                    '<button class="np-skip" id="np-next" aria-label="Next">' + I_NEXT + '</button>' +
+                  '</span>' +
                 '</div>' +
                 '<div class="np-status" id="np-status"></div>' +
                 '<audio id="np-audio" preload="none"></audio>';
@@ -226,7 +242,7 @@
             f.className = 'np-full';
             f.innerHTML =
                 '<div class="npf-head">' +
-                  '<button class="icon-btn" id="npf-close" aria-label="Close">▼</button>' +
+                  '<button class="icon-btn" id="npf-close" aria-label="Close">' + I_DOWN + '</button>' +
                   '<div class="npf-from" id="npf-from"></div>' +
                   '<button class="npf-tab" id="npf-lyrbtn">Lyrics</button>' +
                 '</div>' +
@@ -243,11 +259,11 @@
                     '<div class="npf-times"><div id="npf-pos">0:00</div><div id="npf-dur">0:00</div></div>' +
                   '</div>' +
                   '<div class="npf-ctl">' +
-                    '<button class="npf-side" id="npf-shuffle" aria-label="Shuffle">⤮</button>' +
-                    '<button class="npf-step" id="npf-prev" aria-label="Previous">◀◀</button>' +
-                    '<button class="npf-play" id="npf-play" aria-label="Play/Pause">▶</button>' +
-                    '<button class="npf-step" id="npf-next" aria-label="Next">▶▶</button>' +
-                    '<button class="npf-side" id="npf-repeat" aria-label="Repeat">↻</button>' +
+                    '<button class="npf-side" id="npf-shuffle" aria-label="Shuffle">' + I_SHUFFLE + '</button>' +
+                    '<button class="npf-step" id="npf-prev" aria-label="Previous">' + I_PREV + '</button>' +
+                    '<button class="npf-play" id="npf-play" aria-label="Play/Pause">' + PLAY_PAUSE + '</button>' +
+                    '<button class="npf-step" id="npf-next" aria-label="Next">' + I_NEXT + '</button>' +
+                    '<button class="npf-side" id="npf-repeat" aria-label="Repeat">' + I_REPEAT + '</button>' +
                   '</div>' +
                 '</div>';
             fullEl = f;
@@ -332,6 +348,7 @@
         function onPlayBtn() { if (vm.status === 'error') playAt(idx); else toggle(); }
         elPlay.addEventListener('click', onPlayBtn);
         $('npf-play').addEventListener('click', onPlayBtn);
+        $('np-prev').addEventListener('click', prev);
         $('np-next').addEventListener('click', next);
         $('npf-next').addEventListener('click', next);
         $('npf-prev').addEventListener('click', prev);
@@ -508,7 +525,7 @@
             var span = Math.max(0.5, (next ? next.t : (audio.duration || lyrics[i].t + 6)) - lyrics[i].t);
             var f = Math.max(0, Math.min(100, ((pos - lyrics[i].t) / span) * 100));
             lyrEls[i].style.backgroundImage =
-                'linear-gradient(90deg,var(--accent) ' + f + '%,var(--dim) ' + f + '%)';
+                'linear-gradient(90deg,var(--accent) ' + f + '%,var(--text) ' + f + '%)';
         }
     }
 
@@ -527,8 +544,6 @@
         set({ fullOpen: true });
         if (vm.tab === 'lyrics' && lyrUrl !== vm.url) loadLyrics(cur());
     }
-    // Coming out of the full player, the bar reappears for its 10 seconds — a reminder
-    // of what is still playing, then gone again.
     function closeFull() { set({ fullOpen: false }); showBar(); }
 
     function fmt(s) {
@@ -575,9 +590,8 @@
     }
 
     // Tell the current page which track is playing so it can highlight the row.
-    // The mini bar is a glance, not furniture: it appears when something changes and gets
-    // out of the way after BAR_MS. Nothing is lost by letting it go — the "Playing" tab is
-    // the permanent way back, and it stays for as long as a track is loaded.
+    // .show marks a recent change (BAR_MS); app.css keeps the bar itself up for as long as
+    // a track is loaded (body.has-np), since it is now the only way back to the player.
     var BAR_MS = 10000;
     var barTimer = null;
 
@@ -629,8 +643,8 @@
         set({ url: t.url, title: t.title || '', author: t.author || '',
               note: '', badge: '', onDevice: false, pos: 0, dur: NaN });
         setStatus('loading');
-        // Project the new selection NOW — marked row, bar contents, and the "Playing"
-        // tab — rather than waiting for the audio to fire 'play'. A track that is slow to
+        // Project the new selection NOW — marked row, bar contents, and the mini bar
+        // itself — rather than waiting for the audio to fire 'play'. A track that is slow to
         // start, or never starts at all, is still the one the user picked; leaving the UI
         // on the previous track until playback happens to begin is how the two drift.
         markSource(t, gen);

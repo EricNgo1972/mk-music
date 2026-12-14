@@ -132,13 +132,20 @@ window.ytdlUI = (function () {
         el.addEventListener('click', function (e) { if (e.target === el) close(); });
         return el;
     }
-    function close() { var el = $('ytdl-sheet'); if (el) el.classList.remove('show'); }
+    // .closing plays the exit (app.css); keep in step with its 160ms.
+    function close() {
+        var el = $('ytdl-sheet');
+        if (!el || !el.classList.contains('show') || el.classList.contains('closing')) return;
+        el.classList.add('closing');
+        el._closeT = setTimeout(function () { el.classList.remove('show', 'closing'); }, 160);
+    }
 
     function item(glyph, label, meta, onClick, danger) {
         var b = document.createElement('button');
         b.className = 'sheet-btn' + (danger ? ' danger' : '');
         b.innerHTML = '<span class="sheet-glyph"></span><span class="sheet-label"></span><span class="sheet-meta"></span>';
         b.children[0].textContent = glyph;
+        b.children[0].setAttribute('data-g', glyph);
         b.children[1].textContent = label;
         b.children[2].textContent = meta || '';
         b.addEventListener('click', onClick);
@@ -226,6 +233,7 @@ window.ytdlUI = (function () {
             }));
         });
 
+        clearTimeout(el._closeT); el.classList.remove('closing');
         el.classList.add('show');
     }
 
@@ -250,6 +258,30 @@ window.ytdlUI = (function () {
         } catch (e) { txt(el, 'offline cache unavailable'); }
     }
 
+    // ===== Exit animation for Blazor dialogs =====
+    // Blazor deletes a closed modal at once; play the exit on an inert copy instead (160ms, see app.css).
+    function watchDialogs() {
+        var host = document.querySelector('.app');
+        if (!host) return;
+        new MutationObserver(function (records) {
+            records.forEach(function (r) {
+                r.removedNodes.forEach(function (n) {
+                    if (n.nodeType !== 1 || n.classList.contains('leaving')) return;
+                    if (!n.classList.contains('modal') && !n.classList.contains('modal-scrim')) return;
+                    var g = n.cloneNode(true);
+                    var from = n.querySelectorAll('input, textarea'), to = g.querySelectorAll('input, textarea');
+                    for (var i = 0; i < from.length; i++) { to[i].value = from[i].value; to[i].checked = from[i].checked; }
+                    g.classList.add('leaving');
+                    g.removeAttribute('id');
+                    g.setAttribute('aria-hidden', 'true');
+                    g.inert = true;
+                    host.appendChild(g);
+                    setTimeout(function () { g.remove(); }, 160);
+                });
+            });
+        }).observe(host, { childList: true, subtree: true });
+    }
+
     function refresh() { setTitle(); bindChips(); applyRows(); paintStorage(); paintVersion(); }
 
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
@@ -257,7 +289,7 @@ window.ytdlUI = (function () {
     // The title and the chips are pure DOM work — they must not wait on the Cache API
     // read that paints the offline labels, or the header sits on a stale value whenever
     // that read is slow or unavailable (e.g. an insecure origin, where caches is absent).
-    function boot() { setTitle(); bindChips(); }
+    function boot() { setTitle(); bindChips(); watchDialogs(); }
     if (document.readyState !== 'loading') boot();
     else document.addEventListener('DOMContentLoaded', boot);
 
